@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Kỷ Niệm 1 Năm Tình Yêu ❤️</title>
+<style>
+    body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #05000a; font-family: 'Segoe UI', Arial, sans-serif; }
+    canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+    #bg-canvas { z-index: 1; opacity: 0; transition: opacity 2s; }
+    #pinkboard { z-index: 2; opacity: 0; transition: opacity 2s; }
+
+    /* TEXT */
+    #celebration-text {
+        position: fixed; top: 10%; width: 100%; text-align: center;
+        z-index: 10; opacity: 0; transition: opacity 2s; pointer-events: none;
+    }
+    #celebration-text h2 {
+        font-size: clamp(1.5rem, 5vw, 3rem);
+        background: linear-gradient(#fff, #ff4d6d, #bd0000);
+        -webkit-background-clip: text; color: transparent;
+        text-shadow: 0 0 20px rgba(189, 0, 0, 0.5);
+    }
+
+    /* KHUNG ẢNH */
+    .image-container { position: fixed; top: 55%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 15px; z-index: 5; }
+    #left-side { left: 2%; } #right-side { right: 2%; }
+    .side-image {
+        width: clamp(90px, 14vw, 170px); height: clamp(120px, 18vw, 220px);
+        object-fit: cover; opacity: 0; transform: scale(0.8); transition: all 2s ease;
+        border-radius: 12px; border: 3px solid #bd0000; box-shadow: 0 0 20px rgba(189, 0, 0, 0.4);
+    }
+    .side-image.show { opacity: 1; transform: scale(1); }
+
+    /* PHONG THƯ */
+    #envelope-wrapper { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; cursor: pointer; text-align: center; }
+    .envelope { width: 200px; height: 130px; background: #bd0000; border-radius: 0 0 6px 6px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .envelope::before { content: ''; position: absolute; top: 0; left: 0; border-left: 100px solid transparent; border-right: 100px solid transparent; border-top: 80px solid #ff4d6d; transform-origin: top; transition: transform 0.6s; }
+    .envelope.open::before { transform: rotateX(180deg); }
+    .heart-icon { position: absolute; top: 40px; left: 85px; font-size: 30px; animation: pulse 1s infinite; }
+
+    /* THƯ */
+    #letter {
+        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+        width: 85%; max-width: 500px; background: #fff; padding: 30px; border-radius: 15px;
+        z-index: 200; display: none; transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    #letter.show { display: block; transform: translate(-50%, -50%) scale(1); }
+    .close-btn { margin-top: 20px; text-align: right; color: #bd0000; font-weight: bold; cursor: pointer; }
+
+    @keyframes pulse { 50% { transform: scale(1.2); } }
+    p { white-space: pre-wrap; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+
+<div id="celebration-text">
+    <h2>💖 Chúc Mừng Kỷ Niệm 1 Năm Bên Nhau 💖<br>
+        iu hngoc nhèu!
+    </h2>
+    
+</div>
+
+<div class="image-container" id="left-side">
+    <img src="anh1.jpg" class="side-image">
+    <img src="anh2.jpg" class="side-image">
+</div>
+<div class="image-container" id="right-side">
+    <img src="anh3.jpg" class="side-image">
+    <img src="anh4.jpg" class="side-image">
+</div>
+
+<div id="envelope-wrapper" onclick="openLetter()">
+    <div class="envelope" id="env"><div class="heart-icon">❤️</div></div>
+    <p style="color:white; margin-top: 15px;">Chạm...</p>
+</div>
+
+<div id="letter">
+    <div id="letterText" style="line-height: 1.6; color: #333;"></div>
+    <div class="close-btn" onclick="closeLetter()">Đóng thư và ...</div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="pinkboard"></canvas>
+
+<audio id="bgMusic" loop><source src="nhac.mp3" type="audio/mpeg"></audio>
+
+<script>
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const pinkboard = document.getElementById('pinkboard');
+const sideImages = document.querySelectorAll('.side-image');
+const bgMusic = document.getElementById('bgMusic');
+
+const text = `Gửi hngoc yêu dấu,
+
+Tròn một năm chúng mình bên nhau, anh muốn nói rằng em là điều tuyệt vời nhất từng đến với anh.
+Chúng ta đã cùng nhau trải qua rất nhiều điều tuyệt vời trong năm qua. 
+Anh rất biết ơn em vì đã luôn ở bên anh, yêu thương và ủng hộ anh.
+Anh mong chúng ta sẽ có thật nhiều năm tháng bên nhau nữa nhé!
+Cảm ơn em vì đã luôn dịu dàng và thấu hiểu.
+
+Anh yêu em rất nhiều! ❤️`;
+let charIndex = 0;
+
+function typeWriter() {
+    if (charIndex < text.length) {
+        document.getElementById("letterText").innerHTML += text[charIndex] === '\n' ? '<br>' : text[charIndex];
+        charIndex++;
+        setTimeout(typeWriter, 50);
+    }
+}
+
+function openLetter() {
+    document.getElementById('env').classList.add('open');
+    bgMusic.play().catch(() => {});
+    setTimeout(() => {
+        document.getElementById('envelope-wrapper').style.display = 'none';
+        document.getElementById('letter').classList.add('show');
+        typeWriter();
+    }, 600);
+}
+
+function closeLetter() {
+    document.getElementById('letter').classList.remove('show');
+    document.getElementById('bg-canvas').style.opacity = '1';
+    pinkboard.style.opacity = '1';
+    document.getElementById('celebration-text').style.opacity = '1';
+    sideImages.forEach(img => img.classList.add('show'));
+    startAnimation();
+}
+
+/* PHÁO HOA & HOA BAY */
+bgCanvas.width = innerWidth; bgCanvas.height = innerHeight;
+let fireworks = [], particles = [], floatingItems = [];
+
+class Floating {
+    constructor(type) { this.type = type; this.reset(); }
+    reset() {
+        this.x = Math.random() * bgCanvas.width;
+        this.y = bgCanvas.height + 50;
+        this.size = Math.random() * 10 + 15;
+        this.speed = Math.random() * 1 + 0.5;
+        this.angle = Math.random() * Math.PI * 2;
+    }
+    update() { this.y -= this.speed; this.angle += 0.02; if (this.y < -50) this.reset(); }
+    draw() {
+        bgCtx.save(); bgCtx.translate(this.x, this.y); bgCtx.rotate(this.angle);
+        bgCtx.font = `${this.size}px Arial`;
+        bgCtx.fillText(this.type === 'heart' ? '❤️' : '🌸', 0, 0);
+        bgCtx.restore();
+    }
+}
+
+class Firework {
+    constructor() {
+        this.x = Math.random() * bgCanvas.width; this.y = bgCanvas.height;
+        this.targetY = Math.random() * bgCanvas.height * 0.4;
+        this.hue = Math.random() * 360; this.alive = true;
+    }
+    update() { this.y -= 6; if (this.y <= this.targetY) { this.explode(); this.alive = false; } }
+    explode() { for (let i = 0; i < 40; i++) particles.push(new Particle(this.x, this.y, this.hue)); }
+    draw() { bgCtx.fillStyle = `hsl(${this.hue},100%,70%)`; bgCtx.beginPath(); bgCtx.arc(this.x, this.y, 2, 0, Math.PI*2); bgCtx.fill(); }
+}
+
+class Particle {
+    constructor(x,y,h) { this.x=x; this.y=y; this.h=h; this.angle=Math.random()*Math.PI*2; this.speed=Math.random()*3+1; this.alpha=1; }
+    update() { this.x+=Math.cos(this.angle)*this.speed; this.y+=Math.sin(this.angle)*this.speed+0.5; this.alpha-=0.02; }
+    draw() { bgCtx.globalAlpha=this.alpha; bgCtx.fillStyle=`hsl(${this.h},100%,60%)`; bgCtx.beginPath(); bgCtx.arc(this.x,this.y,1.5,0,Math.PI*2); bgCtx.fill(); bgCtx.globalAlpha=1; }
+}
+
+function startAnimation() {
+    for (let i = 0; i < 15; i++) { floatingItems.push(new Floating('heart')); floatingItems.push(new Floating('flower')); }
+    function loop() {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        if (Math.random() < 0.04) fireworks.push(new Firework());
+        fireworks.forEach((f,i) => { f.update(); f.draw(); if(!f.alive) fireworks.splice(i,1); });
+        particles.forEach((p,i) => { p.update(); p.draw(); if(p.alpha<=0) particles.splice(i,1); });
+        floatingItems.forEach(item => { item.update(); item.draw(); });
+        requestAnimationFrame(loop);
+    }
+    loop();
+}
+
+/* TRÁI TIM PINKBOARD - PHIÊN BẢN CẢI TIẾN */
+(function(canvas) {
+    const ctx = canvas.getContext("2d");
+    let heartParticles = [];
+    const particleCount = 600;
+
+    function resize() {
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function getHeartPoint(t) {
+        return {
+            x: 16 * Math.pow(Math.sin(t), 3),
+            y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
+        };
+    }
+
+    class HeartParticle {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.t = Math.random() * Math.PI * 2;
+            const point = getHeartPoint(this.t);
+            this.x = point.x * 15;
+            this.y = point.y * 15;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.5;
+            this.age = 0;
+            this.maxAge = 100 + Math.random() * 100;
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            this.age++;
+            if (this.age > this.maxAge) this.reset();
+        }
+        draw(scale) {
+            ctx.globalAlpha = 1 - this.age / this.maxAge;
+            ctx.fillStyle = "#bd0000";
+            ctx.fillRect(canvas.width / 2 + this.x * scale, canvas.height / 2 + this.y * scale, 2.5, 2.5);
+        }
+    }
+
+    for (let i = 0; i < particleCount; i++) heartParticles.push(new HeartParticle());
+
+    let time = 0;
+    function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (pinkboard.style.opacity === "1") {
+            time += 0.05;
+            const pulseScale = 1 + 0.1 * Math.sin(time); // Hiệu ứng trái tim đập
+            heartParticles.forEach(p => {
+                p.update();
+                p.draw(pulseScale);
+            });
+        }
+        requestAnimationFrame(render);
+    }
+    render();
+})(pinkboard);
+</script>
+</body>
+</html>
